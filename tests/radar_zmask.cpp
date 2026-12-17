@@ -128,6 +128,15 @@ void HbaoPass::Apply(ID3D11DeviceContext *, ID3D11RenderTargetView *, ID3D11Dept
                      const D3DVIEWPORT9 &, uint32_t, uint32_t, const D3DMATRIX &, float, uint32_t, float, bool, bool *, bool *, bool) {}
 void HbaoPass::UpdateReplayClCbs(ID3D11DeviceContext *, float, bool, uint32_t *) {}
 
+SkyFxEnvState CaptureGtaSkyEnv(const float *, bool) { return SkyFxEnvState{}; }
+bool SkyFxPass::Init(ID3D11Device *) { return false; }
+void SkyFxPass::Shutdown() {}
+void SkyFxPass::ReleaseTargets() {}
+void SkyFxPass::Apply(ID3D11DeviceContext *, ID3D11Resource *, ID3D11RenderTargetView *, ID3D11DepthStencilView *,
+                      ID3D11ShaderResourceView *, const D3DVIEWPORT9 &, uint32_t, uint32_t, const D3DMATRIX &,
+                      const D3DMATRIX &, float, const SkyFxEnvState &, float, bool, bool *, bool *) {}
+void SkyFxPass::UpdateReplayClCbs(ID3D11DeviceContext *, const D3DMATRIX *, float, bool, uint32_t *) {}
+
 bool World2DReproj::Init(ID3D11Device *) { return false; }
 void World2DReproj::Shutdown() {}
 void World2DReproj::BeginSimFrame(const CmdWorld2DAnchors *, const World2DAnchor *, uint32_t) {}

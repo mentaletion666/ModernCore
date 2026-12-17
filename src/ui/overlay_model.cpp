@@ -94,7 +94,98 @@ static constexpr SettingDescriptor kSettings[kSettingCount] = {
 		"/mc ao <0|1|2>", "/mc ao <0|1|2>", "/mc ao <0|1|2>",
 		0u, 2u, 1u
 	},
-	// 6: Exclusive Fullscreen
+	// 6: Classic Lighting (Trilogy CTimeCycle override)
+	{
+		SettingId::ClassicLighting,
+		ControlKind::Toggle,
+		nullptr, nullptr, nullptr,
+		"Классическое освещение", "Classic Lighting", "经典光照",
+		"Классическое освещение", "Classic Lighting", "经典光照",
+		"Откалиброванные таблицы освещения Trilogy (23 погоды x 8 часов), как в ModernDisplay. При выключении возвращает ваш timecyc.dat.",
+		"Calibrated Trilogy CTimeCycle lighting tables (23 weathers x 8 hours). Restores your timecyc.dat when disabled.",
+		"校准版三部曲 CTimeCycle 光照表（23种天气 x 8时段），关闭后恢复原始 timecyc.dat。",
+		"/mc classic [0|1]", "/mc classic [0|1]", "/mc classic [0|1]",
+		0u, 1u, 1u
+	},
+	// 7: Hardware MSAA
+	{
+		SettingId::MsaaSamples,
+		ControlKind::Segment3,
+		nullptr, nullptr, nullptr,
+		"Аппаратное сглаживание", "Hardware MSAA", "硬件抗锯齿 (MSAA)",
+		"Аппаратное сглаживание MSAA", "Hardware MSAA", "硬件抗锯齿",
+		"Убирает лесенки на краях объектов без мыла. 4x MSAA даёт максимальную чёткость, 2x легче для GPU. Применяется сразу.",
+		"Eliminates jagged edges with zero blur. 4x is sharpest, 2x is lighter. Applies live.",
+		"无模糊消除物体边缘锯齿。4x 最清晰，2x 更省性能，即时生效。",
+		"/mc msaa <0|2|4>", "/mc msaa <0|2|4>", "/mc msaa <0|2|4>",
+		0u, 2u, 1u
+	},
+	// 8: Sky & Volumetric Clouds
+	{
+		SettingId::SkyClouds,
+		ControlKind::Toggle,
+		"НЕБО, ТУМАН И ЭФФЕКТЫ", "SKY, FOG & EFFECTS", "天空、雾效与特效",
+		"Небо и облака", "Sky & Clouds", "天空与云层",
+		"Небо и облака", "Sky & Clouds", "天空与云层",
+		"Двухслойные облака, звёздное небо ночью, солнце, луна и радуга после дождя.",
+		"Two-layer clouds, night stars, sun/moon discs and rainbows after rain.",
+		"双层体积感云层、夜间星空、太阳月亮与雨后彩虹。",
+		"/mc sky [0|1|all]", "/mc sky [0|1|all]", "/mc sky [0|1|all]",
+		0u, 1u, 1u
+	},
+	// 7: Sun Light Shafts
+	{
+		SettingId::LightShafts,
+		ControlKind::SliderInt,
+		nullptr, nullptr, nullptr,
+		"Лучи солнца", "Sun Light Shafts", "太阳光束",
+		"Лучи солнца", "Sun Light Shafts", "太阳光束",
+		"Объёмные солнечные лучи сквозь здания и кроны деревьев на рассвете и закате (0 = выкл, 100 = 1.00, 150 = 1.50).",
+		"Volumetric sun rays streaming past buildings and trees (0 = off, 100 = 1.00, 150 = 1.50).",
+		"穿透建筑与树冠的体积太阳光束（0 = 关闭，100 = 1.00，150 = 1.50）。",
+		"0 или 5-150  |  /mc shafts", "0 or 5-150  |  /mc shafts", "0 或 5-150  |  /mc shafts",
+		5u, 150u, 5u
+	},
+	// 8: Height Fog
+	{
+		SettingId::HeightFog,
+		ControlKind::SliderInt,
+		nullptr, nullptr, nullptr,
+		"Высотный туман", "Height Fog", "高度雾效",
+		"Высотный туман", "Height Fog", "高度雾效",
+		"Мягкая воздушная перспектива и дымка вдали, скрывающая резкий край прорисовки (0 = выкл, 100 = 1.00, 150 = 1.50).",
+		"Atmospheric distance haze that softens the draw-distance horizon (0 = off, 100 = 1.00, 150 = 1.50).",
+		"柔和的大气透视与远景雾霭，平滑遮盖视距边界（0 = 关闭，100 = 1.00，150 = 1.50）。",
+		"0 или 5-150  |  /mc fog", "0 or 5-150  |  /mc fog", "0 或 5-150  |  /mc fog",
+		5u, 150u, 5u
+	},
+	// 9: Atmosphere & Night City Glow
+	{
+		SettingId::Atmosphere,
+		ControlKind::SliderInt,
+		nullptr, nullptr, nullptr,
+		"Атмосфера и ночное зарево", "Atmosphere & City Glow", "大气与城市夜光",
+		"Атмосфера и ночное зарево", "Atmosphere & City Glow", "大气与城市夜光",
+		"Мягкая подсветка от неба, отражение от земли и тёплое зарево ночного города (0 = выкл, 100 = 1.00, 150 = 1.50).",
+		"Sky hemisphere fill, ground uplighting and night city horizon glow (0 = off, 100 = 1.00, 150 = 1.50).",
+		"天空半球补光、地面反光与夜间城市地平线暖光（0 = 关闭，100 = 1.00，150 = 1.50）。",
+		"0 или 5-150  |  /mc atmo", "0 or 5-150  |  /mc atmo", "0 或 5-150  |  /mc atmo",
+		5u, 150u, 5u
+	},
+	// 10: Weather FX
+	{
+		SettingId::WeatherFx,
+		ControlKind::Toggle,
+		nullptr, nullptr, nullptr,
+		"Погодные эффекты", "Weather FX", "天气特效",
+		"Погодные эффекты", "Weather FX", "天气特效",
+		"Марево жары в пустыне Лас-Вентураса и песчаная дымка в карьерах и бурях.",
+		"Desert heat haze in Las Venturas and dust atmosphere in quarries & sandstorms.",
+		"拉斯维加斯沙漠热浪扭曲与采石场/沙暴扬尘效果。",
+		"/mc weatherfx [0|1]", "/mc weatherfx [0|1]", "/mc weatherfx [0|1]",
+		0u, 1u, 1u
+	},
+	// 11: Exclusive Fullscreen
 	{
 		SettingId::ExclusiveFullscreen,
 		ControlKind::Toggle,
@@ -258,14 +349,14 @@ float ComputeDrawerScale(uint32_t sw, uint32_t sh)
 {
 	if (sw == 0u || sh == 0u) return 1.0f;
 	// Base design fits cleanly in ~740px tall at scale=1.0 (1080p), gracefully scales down on 720p/800x600.
-	const float shScale = static_cast<float>(sh) / 920.0f;
+	const float shScale = static_cast<float>(sh) / 1310.0f;
 	const float swScale = static_cast<float>(sw) / 1380.0f;
 	float s = (shScale < swScale) ? shScale : swScale;
-	if (s < 0.72f) s = 0.72f;
+	if (s < 0.52f) s = 0.52f;
 	if (s > 1.15f) s = 1.15f;
 	// Guarantee vertical fit inside viewport with breathing room.
-	const float maxFitScale = (static_cast<float>(sh) - 12.0f) / 920.0f;
-	if (maxFitScale > 0.58f && s > maxFitScale)
+	const float maxFitScale = (static_cast<float>(sh) - 12.0f) / 1310.0f;
+	if (maxFitScale > 0.45f && s > maxFitScale)
 		s = maxFitScale;
 	return s;
 }
@@ -413,6 +504,11 @@ const char *GetSegmentLabel(int32_t row, int32_t segIdx, uint8_t lang)
 		if (segIdx == 1) return PickLang(lang, "Сред.", "Med", "中");
 		return PickLang(lang, "Высок.", "High", "高");
 	}
+	if (row == static_cast<int32_t>(SettingId::MsaaSamples)) {
+		if (segIdx == 0) return PickLang(lang, "Выкл", "Off", "关");
+		if (segIdx == 1) return "2x";
+		return "4x";
+	}
 	if (row == static_cast<int32_t>(SettingId::Language)) {
 		return (segIdx == 0) ? "RU" : ((segIdx == 1) ? "EN" : "ZH");
 	}
@@ -424,6 +520,9 @@ bool GetSettingBool(int32_t row)
 	switch (static_cast<SettingId>(row)) {
 	case SettingId::HudEnabled:          return g_cfg.hudEnabled;
 	case SettingId::CameraInterp:        return g_cfg.cameraInterp;
+	case SettingId::ClassicLighting:     return g_cfg.classicLighting;
+	case SettingId::SkyClouds:           return g_cfg.skyClouds;
+	case SettingId::WeatherFx:           return g_cfg.weatherFx;
 	case SettingId::ExclusiveFullscreen: return g_cfg.exclusiveFullscreen;
 	case SettingId::Telemetry:           return g_cfg.telemetry;
 	default:                             return false;
@@ -433,10 +532,13 @@ bool GetSettingBool(int32_t row)
 uint32_t GetSettingUint(int32_t row)
 {
 	switch (static_cast<SettingId>(row)) {
-	case SettingId::MaxFps:    return GetMaxFps();
-	case SettingId::SimHz:     return g_cfg.simHz;
-	case SettingId::PedTickHz: return g_cfg.pedTickHz;
-	default:                   return 0u;
+	case SettingId::MaxFps:      return GetMaxFps();
+	case SettingId::SimHz:       return g_cfg.simHz;
+	case SettingId::PedTickHz:   return g_cfg.pedTickHz;
+	case SettingId::LightShafts: return g_cfg.lightShafts;
+	case SettingId::HeightFog:   return g_cfg.heightFog;
+	case SettingId::Atmosphere:  return g_cfg.atmosphere;
+	default:                     return 0u;
 	}
 }
 
@@ -444,6 +546,8 @@ int32_t GetSettingSegmentIndex(int32_t row)
 {
 	if (row == static_cast<int32_t>(SettingId::AmbientOcclusion))
 		return static_cast<int32_t>((g_cfg.ambientOcclusion <= 2u) ? g_cfg.ambientOcclusion : 2u);
+	if (row == static_cast<int32_t>(SettingId::MsaaSamples))
+		return (g_cfg.msaaSamples >= 4u) ? 2 : ((g_cfg.msaaSamples >= 2u) ? 1 : 0);
 	if (row == static_cast<int32_t>(SettingId::Language))
 		return static_cast<int32_t>((g_cfg.language <= 2u) ? g_cfg.language : 0u);
 	return 0;
@@ -466,6 +570,12 @@ void FormatSettingNumericDisplay(int32_t row, char *out, size_t cap, uint8_t lan
 		if (v == 0u) _snprintf_s(out, cap, _TRUNCATE, "%s", PickLang(lang, "Выкл", "Off", "关闭"));
 		else         _snprintf_s(out, cap, _TRUNCATE, "%u", v);
 		return;
+	case SettingId::LightShafts:
+	case SettingId::HeightFog:
+	case SettingId::Atmosphere:
+		if (v == 0u) _snprintf_s(out, cap, _TRUNCATE, "%s", PickLang(lang, "Выкл", "Off", "关闭"));
+		else         _snprintf_s(out, cap, _TRUNCATE, "%.2f", static_cast<float>(v) * 0.01f);
+		return;
 	default:
 		out[0] = '\0';
 		return;
@@ -481,10 +591,13 @@ void FormatSettingNumericEditSeed(int32_t row, char *out, size_t cap)
 float SettingValueToSliderFrac(int32_t row, uint32_t val)
 {
 	switch (static_cast<SettingId>(row)) {
-	case SettingId::MaxFps:    return MapValToStops(val, kFpsStops, sizeof(kFpsStops) / sizeof(kFpsStops[0]));
-	case SettingId::SimHz:     return MapValToStops(val, kSimStops, sizeof(kSimStops) / sizeof(kSimStops[0]));
-	case SettingId::PedTickHz: return MapValToStops(val, kPedStops, sizeof(kPedStops) / sizeof(kPedStops[0]));
-	default:                   return 0.0f;
+	case SettingId::MaxFps:      return MapValToStops(val, kFpsStops, sizeof(kFpsStops) / sizeof(kFpsStops[0]));
+	case SettingId::SimHz:       return MapValToStops(val, kSimStops, sizeof(kSimStops) / sizeof(kSimStops[0]));
+	case SettingId::PedTickHz:   return MapValToStops(val, kPedStops, sizeof(kPedStops) / sizeof(kPedStops[0]));
+	case SettingId::LightShafts:
+	case SettingId::HeightFog:
+	case SettingId::Atmosphere:  return (val == 0u) ? 0.0f : ((val >= 150u) ? 1.0f : (static_cast<float>(val) / 150.0f));
+	default:                     return 0.0f;
 	}
 }
 
@@ -493,10 +606,19 @@ uint32_t SettingSliderFracToValue(int32_t row, float frac)
 	if (frac < 0.0f) frac = 0.0f;
 	if (frac > 1.0f) frac = 1.0f;
 	switch (static_cast<SettingId>(row)) {
-	case SettingId::MaxFps:    return MapStopsToVal(frac, kFpsStops, sizeof(kFpsStops) / sizeof(kFpsStops[0]), 5u);
-	case SettingId::SimHz:     return MapStopsToVal(frac, kSimStops, sizeof(kSimStops) / sizeof(kSimStops[0]), 5u);
-	case SettingId::PedTickHz: return MapStopsToVal(frac, kPedStops, sizeof(kPedStops) / sizeof(kPedStops[0]), 5u);
-	default:                   return 0u;
+	case SettingId::MaxFps:      return MapStopsToVal(frac, kFpsStops, sizeof(kFpsStops) / sizeof(kFpsStops[0]), 5u);
+	case SettingId::SimHz:       return MapStopsToVal(frac, kSimStops, sizeof(kSimStops) / sizeof(kSimStops[0]), 5u);
+	case SettingId::PedTickHz:   return MapStopsToVal(frac, kPedStops, sizeof(kPedStops) / sizeof(kPedStops[0]), 5u);
+	case SettingId::LightShafts:
+	case SettingId::HeightFog:
+	case SettingId::Atmosphere: {
+		if (frac < 0.02f) return 0u;
+		uint32_t v = static_cast<uint32_t>(floorf((frac * 150.0f + 2.5f) / 5.0f)) * 5u;
+		if (v < 5u) v = 5u;
+		if (v > 150u) v = 150u;
+		return v;
+	}
+	default:                     return 0u;
 	}
 }
 
@@ -511,6 +633,18 @@ void ApplySettingToggle(int32_t row, bool persistNow)
 	case SettingId::CameraInterp:
 		g_cfg.cameraInterp = !g_cfg.cameraInterp;
 		LogInfo("OverlayMenu: CameraInterp=%d", g_cfg.cameraInterp ? 1 : 0);
+		break;
+	case SettingId::ClassicLighting:
+		g_cfg.classicLighting = !g_cfg.classicLighting;
+		LogInfo("OverlayMenu: ClassicLighting=%d", g_cfg.classicLighting ? 1 : 0);
+		break;
+	case SettingId::SkyClouds:
+		g_cfg.skyClouds = !g_cfg.skyClouds;
+		LogInfo("OverlayMenu: SkyClouds=%d", g_cfg.skyClouds ? 1 : 0);
+		break;
+	case SettingId::WeatherFx:
+		g_cfg.weatherFx = !g_cfg.weatherFx;
+		LogInfo("OverlayMenu: WeatherFx=%d", g_cfg.weatherFx ? 1 : 0);
 		break;
 	case SettingId::ExclusiveFullscreen:
 		g_cfg.exclusiveFullscreen = !g_cfg.exclusiveFullscreen;
@@ -535,6 +669,10 @@ void ApplySettingSegment(int32_t row, int32_t segIdx, bool persistNow)
 		if (segIdx > 2) segIdx = 2;
 		g_cfg.ambientOcclusion = static_cast<uint32_t>(segIdx);
 		LogInfo("OverlayMenu: AmbientOcclusion=%u", g_cfg.ambientOcclusion);
+		if (persistNow) SaveConfig();
+	} else if (row == static_cast<int32_t>(SettingId::MsaaSamples)) {
+		g_cfg.msaaSamples = (segIdx >= 2) ? 4u : ((segIdx == 1) ? 2u : 0u);
+		LogInfo("OverlayMenu: MsaaSamples=%u", g_cfg.msaaSamples);
 		if (persistNow) SaveConfig();
 	} else if (row == static_cast<int32_t>(SettingId::Language)) {
 		if (segIdx < 0) segIdx = 0;
@@ -572,6 +710,18 @@ void ApplySettingUint(int32_t row, uint32_t val, bool persistNow)
 			LogInfo("OverlayMenu: PedTick=%u", val);
 		}
 		break;
+	case SettingId::LightShafts:
+		g_cfg.lightShafts = val;
+		if (persistNow) { SaveConfig(); LogInfo("OverlayMenu: LightShafts=%u", val); }
+		break;
+	case SettingId::HeightFog:
+		g_cfg.heightFog = val;
+		if (persistNow) { SaveConfig(); LogInfo("OverlayMenu: HeightFog=%u", val); }
+		break;
+	case SettingId::Atmosphere:
+		g_cfg.atmosphere = val;
+		if (persistNow) { SaveConfig(); LogInfo("OverlayMenu: Atmosphere=%u", val); }
+		break;
 	default:
 		break;
 	}
@@ -580,6 +730,20 @@ void ApplySettingUint(int32_t row, uint32_t val, bool persistNow)
 bool CommitSettingNumericText(int32_t row, const char *text, bool persistNow)
 {
 	if (!text || !text[0]) return false;
+	const SettingId sid = static_cast<SettingId>(row);
+	if ((sid == SettingId::LightShafts || sid == SettingId::HeightFog || sid == SettingId::Atmosphere) &&
+	    (strchr(text, '.') != nullptr || strchr(text, ',') != nullptr)) {
+		char norm[32]{};
+		strncpy_s(norm, sizeof(norm), text, _TRUNCATE);
+		for (char *p = norm; *p; ++p) if (*p == ',') *p = '.';
+		char *endf = nullptr;
+		const float fv = strtof(norm, &endf);
+		if (endf == norm) return false;
+		const float clamped = (fv < 0.0f) ? 0.0f : ((fv > 1.50f) ? 1.50f : fv);
+		const uint32_t pct = static_cast<uint32_t>(floorf(clamped * 100.0f + 0.5f));
+		ApplySettingUint(row, pct, persistNow);
+		return true;
+	}
 	char *end = nullptr;
 	const unsigned long raw = strtoul(text, &end, 10);
 	if (end == text) return false;

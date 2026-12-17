@@ -60,6 +60,7 @@ int main(int argc, char **argv)
 	const std::string ffpFile  = ReadFile("src\\gfx\\d3d11_shaders.cpp");
 	const std::string retFile  = ReadFile("src\\gfx\\retained_shaders.cpp");
 	const std::string hbaoFile = ReadFile("src\\gfx\\hbao_pass.cpp");
+	const std::string skyFile  = ReadFile("src\\gfx\\sky_fx_pass.cpp");
 	const std::string wtFile   = ReadFile("src\\gfx\\world_text_gpu.cpp");
 	const std::string ovFile   = ReadFile("src\\ui\\overlay_renderer.cpp");
 
@@ -71,11 +72,13 @@ int main(int argc, char **argv)
 	const std::string retAll = ret1A + "\n" + ret1B + "\n" + ret2;
 	const std::string hbao   = ExtractRaw(hbaoFile, "kHbaoHlsl",           "HLSL");
 	const std::string hbaoMs = ExtractRaw(hbaoFile, "kHbaoMsHlsl",         "HLSL");
+	const std::string skyFx  = ExtractRaw(skyFile,  "kSkyFxHlsl",          "HLSL");
+	const std::string skyMs  = ExtractRaw(skyFile,  "kSkyFxMsHlsl",        "HLSL");
 	const std::string wtSrc  = ExtractRaw(wtFile,   "kWorldTextShaderSrc", "");
 	const std::string ovSrc  = ExtractRaw(ovFile,   "kUiSdfShaderSrc",     "");
 
 	if (ffpVs.empty() || ffpPs.empty() || ret1A.empty() || ret1B.empty() || ret2.empty() ||
-	    hbao.empty() || hbaoMs.empty() || wtSrc.empty() || ovSrc.empty()) {
+	    hbao.empty() || hbaoMs.empty() || skyFx.empty() || skyMs.empty() || wtSrc.empty() || ovSrc.empty()) {
 		fprintf(stderr, "gen_shaders: failed to extract one or more HLSL blocks\n");
 		return 1;
 	}
@@ -137,6 +140,9 @@ int main(int argc, char **argv)
 		{ "PsApply",                     "ps_4_0", &hbao },
 		{ "PsLinZMs",                    "ps_4_1", &hbaoMs },
 		{ "PsApplyMs",                   "ps_4_1", &hbaoMs },
+		{ "VsSkyFx",                     "vs_4_0", &skyFx },
+		{ "PsSkyFx",                     "ps_4_0", &skyFx },
+		{ "PsSkyFxMs",                   "ps_4_1", &skyMs },
 		{ "WtVSMain",                    "vs_4_0", &wtSrc },
 		{ "WtPSOutline",                 "ps_4_0", &wtSrc },
 		{ "WtPSMain",                    "ps_4_0", &wtSrc },

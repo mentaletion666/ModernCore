@@ -68,6 +68,10 @@ void TestConfigDefaultsAndPacing()
 	Check(def.retainedStatic && def.retainedDynamic && def.retainedIm3D, "Default retained flags must be true");
 	Check(def.hiZCulling, "Default hiZCulling must be true");
 	Check(def.ambientOcclusion == 0u, "Default AO must be 0 (off)");
+	Check(!def.classicLighting && def.msaaSamples == 0u, "Default ClassicLighting and MsaaSamples must be off/0");
+	Check(!def.skyClouds && def.lightShafts == 0u && def.heightFog == 0u && def.atmosphere == 0u && !def.weatherFx,
+	      "Default Sky/Fog/FX must all be off/0");
+	Check(!mc::IsSkyFxActive(def), "IsSkyFxActive(default) must be false");
 	Check(def.shaderFog, "Default shaderFog must be true (Amazing fogdist)");
 	Check(def.decoupledTick && def.rawInput1000Hz && def.cameraInterp, "Default decoupled/raw/camInterp must be true");
 	Check(def.maxFps == 0u, "Default maxFps must be 0 (uncapped)");

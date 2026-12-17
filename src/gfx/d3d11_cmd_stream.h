@@ -5,6 +5,7 @@
 #include "d3d11_resources.h"
 #include "d3d11_shaders.h"
 #include "hbao_pass.h"
+#include "sky_fx_pass.h"
 #include "retained_gpu.h"
 #include "world_text_gpu.h"
 #include "world2d_reproj.h"
@@ -126,6 +127,8 @@ public:
 	uint32_t       FrameSeq() const { return m_frameSeq; }
 	void           SetMotionDeltas(const GpuMotionDelta *d, uint32_t n) { if (d && n) m_motionDeltas.assign(d, d + n); else m_motionDeltas.clear(); }
 	const std::vector<GpuMotionDelta> &MotionDeltas() const { return m_motionDeltas; }
+	void           SetSkyEnv(const SkyFxEnvState &env) { m_skyEnv = env; }
+	const SkyFxEnvState &SkyEnv() const { return m_skyEnv; }
 	RetainedDrawPool                  &RetainedDrawsMut() { return m_retainedDraws; }
 	const RetainedDrawSubmit          *RetainedDrawsAt(uint32_t i) const { return (i < m_retainedDraws.size()) ? (m_retainedDraws.data() + i) : nullptr; }
 	const uint8_t *ArenaPtr(uint32_t off) const
@@ -153,6 +156,7 @@ private:
 	mutable std::vector<RetainedRef> m_retained;
 	std::vector<GpuMotionDelta>     m_motionDeltas;
 	RetainedDrawPool                m_retainedDraws;
+	SkyFxEnvState                   m_skyEnv{};
 };
 
 struct CmdUploadBuffer {
@@ -542,7 +546,7 @@ private:
 		bool             reusesOffscreenRt = false, smallOffReuseOk = false;
 		bool             has3dAoWorld = false, mainIsMsaa = false;
 		uint32_t         last3dAoCmdOff = UINT32_MAX, msaa2dStartOff = UINT32_MAX;
-		D3DMATRIX        last3dProj{}; float last3dFogEnd = 0.0f;
+		D3DMATRIX        last3dView{}, last3dProj{}; float last3dFogEnd = 0.0f;
 		uint32_t         liveStretchOffs[16] = {}, liveStretchCount = 0; // 0xFFFFFFFFu = overflow
 		uint32_t         deadStretchOffs[16] = {}, deadStretchCount = 0;
 		ID3D11Resource  *smallOffRes[8] = {}; uint32_t smallOffCount = 0u;
@@ -611,6 +615,7 @@ private:
 	RetainedGpuRenderer   m_retained;
 	WorldTextGpuRenderer  m_worldText;
 	HbaoPass              m_hbao;
+	SkyFxPass             m_skyFx;
 	World2DReproj         m_world2d;
 	bool                  m_retainedReady = false, m_isVirtualGpu = false, m_isHybridGpu = false, m_isAppleMetal = false, m_isDiscreteGpu = false;
 	uint32_t              m_adapterVid = 0u, m_adapterVramMb = 0u;
@@ -951,7 +956,7 @@ private:
 	ID3D11CommandList        *m_replayCl              = nullptr;
 	bool m_driverCmdLists = false, m_recordingReplayCl = false, m_clAbort = false, m_clHasTrans = false;
 	const char *m_clAbortReason = nullptr; void AbortReplayCl(const char *r) { m_clAbort = true; if (!m_clAbortReason) m_clAbortReason = r; }
-	bool m_clHasRadar = false, m_clRadarRotated = false, m_clUsesWorldText = false, m_clUsesHbao = false;
+	bool m_clHasRadar = false, m_clRadarRotated = false, m_clUsesWorldText = false, m_clUsesHbao = false, m_clUsesSkyFx = false, m_clSkyFxActive = false;
 	bool m_clWtLiveView = false, m_clRecordedWithLiveView = false, m_clRecordedWithLivePose = false, m_replayClHudCached = false, m_clCulledAnyPass = false;
 	uint8_t m_replayClCfFolded = 0u, m_anisoTier = 2u;
 	float                     m_clTransCamPos[3]      = {};

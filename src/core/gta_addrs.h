@@ -139,4 +139,22 @@ constexpr uintptr_t kHudDraw                   = 0x0058FAE0u;
 constexpr uintptr_t kRadarTransformToScreen    = 0x00583480u;
 constexpr uintptr_t kMenuDrawRadarOrMap        = 0x00BA67A1u;
 
+// World, clock, weather & TimeCycle (GTA:SA 1.0 US verified addresses)
+constexpr uintptr_t kCurrArea                  = 0x00B72914u; // int32_t CGame::currArea
+constexpr uintptr_t kPlayerVehiclePtr          = 0x00BA18FCu; // CVehicle *FindPlayerVehicle(-1)
+constexpr uintptr_t kCullZonesCurrentFlags     = 0x00C87ABCu; // uint8_t CCullZones::CurrentFlags_Camera (bit 3 = CamNoRain)
+constexpr uintptr_t kClockMinutes              = 0x00B70152u; // uint8_t CClock::ms_nGameClockMinutes
+constexpr uintptr_t kClockHours                = 0x00B70153u; // uint8_t CClock::ms_nGameClockHours
+constexpr uintptr_t kWeatherOld                = 0x00C81320u; // int16_t CWeather::OldWeatherType
+constexpr uintptr_t kWeatherNew                = 0x00C8131Cu; // int16_t CWeather::NewWeatherType
+constexpr uintptr_t kWeatherInterp             = 0x00C8130Cu; // float CWeather::InterpolationValue
+constexpr uintptr_t kWeatherRain               = 0x00C81324u; // float CWeather::Rain
+constexpr uintptr_t kWeatherWetRoads           = 0x00C81308u; // float CWeather::WetRoads
+constexpr uintptr_t kWeatherUnderWater         = 0x00C8132Cu; // float CWeather::UnderWaterness
+constexpr uintptr_t kTimeCycleSkyTop           = 0x00B7C4C4u; // uint16_t[3] CTimeCycle::m_CurrentColours.m_nSkyTop
+constexpr uintptr_t kTimeCycleSkyBot           = 0x00B7C4CAu; // uint16_t[3] CTimeCycle::m_CurrentColours.m_nSkyBottom
+constexpr uintptr_t kTimeCycleFogStart         = 0x00B7C4F4u; // float CTimeCycle::m_CurrentColours.m_fFogStart
+constexpr uintptr_t kTimeCycleSunIdx           = 0x00B79FD0u; // int32_t CTimeCycle::m_CurrentStoredValue
+constexpr uintptr_t kTimeCycleSunVecs          = 0x00B7CA50u; // CVector[16] CTimeCycle::m_VectorToSun
+
 } // namespace mc::gta

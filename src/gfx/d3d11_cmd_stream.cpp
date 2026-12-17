@@ -910,17 +910,35 @@ bool D3D11Executor::Execute(const FrameCmdBuffer &buf, bool isReplay,
 			break;
 		}
 		if (m_recordingReplayCl && m_clAbort) break;
-		if (!m_prepSkipDraw && g_cfg.ambientOcclusion > 0u && mtInfo.has3dAoWorld && cmdOff == mtInfo.last3dAoCmdOff && m_curRtv == effectiveMainRtv && m_curDsSrv) {
+		if (!m_prepSkipDraw && (g_cfg.ambientOcclusion > 0u || IsSkyFxActive(g_cfg)) && mtInfo.has3dAoWorld && cmdOff == mtInfo.last3dAoCmdOff && m_curRtv == effectiveMainRtv && m_curDsSrv) {
 			flushSimDynPrimBatch(); mainCopiedToSrc = false;
 			if (m_gpuProfActive) SwitchGpuProfBucket(GpuProfBucket::Off);
-			bool hbaoUsed = false, hbaoAbort = false;
-			m_hbao.Apply(m_ctx, m_curRtv, m_curDsv, m_curDsSrv, m_vp, m_curRtW, m_curRtH, mtInfo.last3dProj,
-			             liveViewOverride ? m_replayProjScale : 1.0f, g_cfg.ambientOcclusion, mtInfo.last3dFogEnd,
-			             m_recordingReplayCl, m_recordingReplayCl ? &hbaoUsed : nullptr,
-			             m_recordingReplayCl ? &hbaoAbort : nullptr, dumping && !isReplay);
-			if (m_recordingReplayCl) {
-				if (hbaoAbort) { AbortReplayCl("hbao"); break; }
-				if (hbaoUsed)  m_clUsesHbao = true;
+			if (g_cfg.ambientOcclusion > 0u) {
+				bool hbaoUsed = false, hbaoAbort = false;
+				m_hbao.Apply(m_ctx, m_curRtv, m_curDsv, m_curDsSrv, m_vp, m_curRtW, m_curRtH, mtInfo.last3dProj,
+				             liveViewOverride ? m_replayProjScale : 1.0f, g_cfg.ambientOcclusion, mtInfo.last3dFogEnd,
+				             m_recordingReplayCl, m_recordingReplayCl ? &hbaoUsed : nullptr,
+				             m_recordingReplayCl ? &hbaoAbort : nullptr, dumping && !isReplay);
+				if (m_recordingReplayCl) {
+					if (hbaoAbort) { AbortReplayCl("hbao"); break; }
+					if (hbaoUsed)  m_clUsesHbao = true;
+				}
+			}
+			if (IsSkyFxActive(g_cfg)) {
+				ID3D11Resource *rtRes = m_curRtRes;
+				ID3D11Resource *tmpRtRes = nullptr;
+				if (!rtRes && m_curRtv) { m_curRtv->GetResource(&tmpRtRes); rtRes = tmpRtRes; }
+				bool skyUsed = false, skyAbort = false;
+				m_skyFx.Apply(m_ctx, rtRes, m_curRtv, m_curDsv, m_curDsSrv, m_vp, m_curRtW, m_curRtH,
+				              liveViewOverride ? *liveViewOverride : mtInfo.last3dView, mtInfo.last3dProj,
+				              liveViewOverride ? m_replayProjScale : 1.0f, buf.SkyEnv(), mtInfo.last3dFogEnd,
+				              m_recordingReplayCl, m_recordingReplayCl ? &skyUsed : nullptr,
+				              m_recordingReplayCl ? &skyAbort : nullptr);
+				if (tmpRtRes) tmpRtRes->Release();
+				if (m_recordingReplayCl) {
+					if (skyAbort) { AbortReplayCl("skyfx"); break; }
+					if (skyUsed)  m_clUsesSkyFx = true;
+				}
 			}
 			InvalidateBindCache();
 		}

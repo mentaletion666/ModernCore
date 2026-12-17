@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Softik Inquisitor (https://t.me/softik_inquisitor). SPDX-License-Identifier: CC-BY-NC-SA-4.0 (see LICENSE).
 #include "d3d11_device9.h"
+#include "classic_lighting.h"
 #include "d3d11_formats.h"
 #include "d3d11_state_block.h"
 #include "d3d9_bridge.h"
@@ -9,6 +10,7 @@
 #include "../core/patch.h"
 #include "../core/sentinel.h"
 #include "../core/telemetry.h"
+#include "../input/camera_1000hz.h"
 #include "../sim/renderer_opt.h"
 
 #include <algorithm>
@@ -123,10 +125,13 @@ bool ProxyD3D11Device9::CreateMainTargets(UINT w, UINT h)
 	const D3DFORMAT dsFmt = m_pp.AutoDepthStencilFormat;
 	const bool noStencil = (m_pp.EnableAutoDepthStencil == FALSE) || dsFmt == D3DFMT_D24X8 || dsFmt == D3DFMT_D16 || dsFmt == D3DFMT_D32 || dsFmt == D3DFMT_D16_LOCKABLE || dsFmt == D3DFMT_D32F_LOCKABLE;
 	m_mainHasStencil     = !virtGpu && !noStencil;
-	const bool needDsSrv = !virtGpu || (g_cfg.ambientOcclusion > 0u);
+	const bool needDsSrv = !virtGpu || (g_cfg.ambientOcclusion > 0u || IsSkyFxActive(g_cfg));
 	const DXGI_FORMAT dFmt = m_mainHasStencil ? DXGI_FORMAT_R32G8X24_TYPELESS : (needDsSrv ? DXGI_FORMAT_R32_TYPELESS : DXGI_FORMAT_D32_FLOAT);
 
-	const UINT msaaCount = ResolveMsaaSampleCount(m_pp.MultiSampleType, m_pp.MultiSampleQuality, DXGI_FORMAT_B8G8R8A8_UNORM, dFmt);
+	const UINT msaaCount = (g_cfg.msaaSamples >= 2u)
+		? ResolveMsaaSampleCount(static_cast<D3DMULTISAMPLE_TYPE>(g_cfg.msaaSamples), 0u, DXGI_FORMAT_B8G8R8A8_UNORM, dFmt)
+		: ResolveMsaaSampleCount(m_pp.MultiSampleType, m_pp.MultiSampleQuality, DXGI_FORMAT_B8G8R8A8_UNORM, dFmt);
+	m_appliedMsaaSamples = g_cfg.msaaSamples;
 	const bool isMsaa = (msaaCount > 1u);
 
 	D3D11_TEXTURE2D_DESC cd{ w, h, 1u, 1u, DXGI_FORMAT_B8G8R8A8_UNORM, { msaaCount, 0u }, D3D11_USAGE_DEFAULT, D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE, 0u, 0u };
@@ -658,6 +663,7 @@ HRESULT ProxyD3D11Device9::PresentInternal()
 	DrainAsyncUploads(); FlushOffscreenCmdIfDirty(); m_mainColorCopied = false;
 	if (m_presenter.IsDeviceRemoved()) { if (m_curCmd) m_curCmd->Reset(static_cast<uint32_t>(m_frameId.fetch_add(1u, std::memory_order_relaxed) + 1u)); return D3DERR_DEVICELOST; }
 	m_presenter.SyncExclusiveFullscreenMain(false);
+	SyncClassicLightingTimeCycle(g_cfg.classicLighting);
 
 	const bool minimized = (m_hwnd && IsIconic(m_hwnd) != FALSE);
 	m_lastStats = m_curStats;
@@ -674,6 +680,13 @@ HRESULT ProxyD3D11Device9::PresentInternal()
 	if (IsSimDumpActive())
 		DebugDumpOnSimFrameEnd(curFrameId);
 	if (m_curCmd && m_curSlot >= 0) {
+		if (IsSkyFxActive(g_cfg)) {
+			float camPos[3]{};
+			if (m_hasLast3DView) mc::input::ExtractViewCamPos(m_last3DView, camPos);
+			m_curCmd->SetSkyEnv(CaptureGtaSkyEnv(camPos, menuActive));
+		} else {
+			m_curCmd->SetSkyEnv(SkyFxEnvState{});
+		}
 		const uint32_t kb = static_cast<uint32_t>(m_curCmd->ArenaBytes() >> 10u);
 		uint32_t prev = Diag().arenaPeakKB.load(std::memory_order_relaxed);
 		while (kb > prev && !Diag().arenaPeakKB.compare_exchange_weak(prev, kb, std::memory_order_relaxed)) {}
@@ -706,14 +719,18 @@ HRESULT ProxyD3D11Device9::PresentInternal()
 			LogWarn("RenderThread heartbeat stalled > 2500 ms");
 	}
 
+	if (g_cfg.msaaSamples != m_appliedMsaaSamples && m_mainColor && m_mainDepth) {
+		m_presenter.Drain();
+		CreateMainTargets(m_mainColor->Desc().Width, m_mainColor->Desc().Height);
+	}
 	if (m_presenter.IsVirtualGpu() && m_mainDepth && m_mainColor &&
-	    (m_mainDepth->Srv() != nullptr) != (g_cfg.ambientOcclusion > 0u)) {
+	    (m_mainDepth->Srv() != nullptr) != (g_cfg.ambientOcclusion > 0u || IsSkyFxActive(g_cfg))) {
 		m_presenter.Drain();
 		const UINT w = m_mainDepth->Desc().Width, h = m_mainDepth->Desc().Height;
 		D3D11_TEXTURE2D_DESC cDesc{};
 		if (m_mainColor->D3DTex()) m_mainColor->D3DTex()->GetDesc(&cDesc);
 		const DXGI_SAMPLE_DESC sDesc = (cDesc.SampleDesc.Count > 1u) ? cDesc.SampleDesc : DXGI_SAMPLE_DESC{ 1u, 0u };
-		const bool isMs = (sDesc.Count > 1u), needSrv = (g_cfg.ambientOcclusion > 0u);
+		const bool isMs = (sDesc.Count > 1u), needSrv = (g_cfg.ambientOcclusion > 0u || IsSkyFxActive(g_cfg));
 		D3D11_TEXTURE2D_DESC dd{ w, h, 1u, 1u, needSrv ? DXGI_FORMAT_R32_TYPELESS : DXGI_FORMAT_D32_FLOAT, sDesc,
 		                         D3D11_USAGE_DEFAULT, needSrv ? (D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE) : static_cast<UINT>(D3D11_BIND_DEPTH_STENCIL), 0u, 0u };
 		ID3D11Texture2D *dTex = nullptr; ID3D11DepthStencilView *dDsv = nullptr; ID3D11ShaderResourceView *dSrv = nullptr;

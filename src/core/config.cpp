@@ -42,7 +42,7 @@ void WriteIniUtf8(bool onlyIfMissing)
 		return;
 
 	static const uint8_t kUtf8Bom[3] = { 0xEF, 0xBB, 0xBF };
-	char buf[8192]{};
+	char buf[12288]{};
 	int n = 0;
 	if (g_cfg.language != 0u) {
 		n = _snprintf_s(
@@ -89,6 +89,27 @@ void WriteIniUtf8(bool onlyIfMissing)
 			"\r\n"
 			"; Native D3D11 HBAO+ Ambient Occlusion (0 = off [default], 1 = medium, 2 = high / NVIDIA Inspector look)\r\n"
 			"AmbientOcclusion=%u\r\n"
+			"\r\n"
+			"; VGD 2024 Classic Lighting CTimeCycle override (0 = off [default], 1 = on)\r\n"
+			"ClassicLighting=%u\r\n"
+			"\r\n"
+			"; Hardware MSAA override (0 = off/game default, 2 = 2x MSAA, 4 = 4x MSAA)\r\n"
+			"MsaaSamples=%u\r\n"
+			"\r\n"
+			"; Trilogy Sky & Volumetric Clouds: 2-layer clouds, night stars, sun/moon & rainbow (0 = off [default], 1 = on)\r\n"
+			"SkyClouds=%u\r\n"
+			"\r\n"
+			"; Sun Light Shafts intensity (0 = off [default], 1..150, 100 = 1.00)\r\n"
+			"LightShafts=%u\r\n"
+			"\r\n"
+			"; Exponential Height Fog & horizon dissolve intensity (0 = off [default], 1..150, 100 = 1.00)\r\n"
+			"HeightFog=%u\r\n"
+			"\r\n"
+			"; Atmosphere & Night City Glow intensity (0 = off [default], 1..150, 100 = 1.00)\r\n"
+			"Atmosphere=%u\r\n"
+			"\r\n"
+			"; Weather FX: desert/LV heat haze & sandstorm / quarry dust (0 = off [default], 1 = on)\r\n"
+			"WeatherFx=%u\r\n"
 			"\r\n"
 			"; D3D9 fixed-function fog on custom SM2.0 shaders (1 = on [default], restores smooth fogdist on Amazing & mods)\r\n"
 			"ShaderFog=%u\r\n"
@@ -169,6 +190,13 @@ void WriteIniUtf8(bool onlyIfMissing)
 			g_cfg.retainedIm3D ? 1u : 0u,
 			g_cfg.hiZCulling ? 1u : 0u,
 			g_cfg.ambientOcclusion,
+			g_cfg.classicLighting ? 1u : 0u,
+			g_cfg.msaaSamples,
+			g_cfg.skyClouds ? 1u : 0u,
+			g_cfg.lightShafts,
+			g_cfg.heightFog,
+			g_cfg.atmosphere,
+			g_cfg.weatherFx ? 1u : 0u,
 			g_cfg.shaderFog ? 1u : 0u,
 			g_cfg.decoupledTick ? 1u : 0u,
 			g_cfg.rawInput1000Hz ? 1u : 0u,
@@ -234,6 +262,27 @@ void WriteIniUtf8(bool onlyIfMissing)
 			"\r\n"
 			"; Встроенный D3D11 HBAO+ Ambient Occlusion (0 = выкл [по умолчанию], 1 = средний, 2 = высокий как NVIDIA AO)\r\n"
 			"AmbientOcclusion=%u\r\n"
+			"\r\n"
+			"; Классическое освещение Trilogy CTimeCycle (0 = выкл [по умолчанию], 1 = вкл)\r\n"
+			"ClassicLighting=%u\r\n"
+			"\r\n"
+			"; Аппаратное сглаживание MSAA (0 = выкл/из игры, 2 = 2x MSAA, 4 = 4x MSAA)\r\n"
+			"MsaaSamples=%u\r\n"
+			"\r\n"
+			"; Небо и облака Trilogy: двухслойные облака, звёзды ночью, солнце/луна и радуга (0 = выкл [по умолчанию], 1 = вкл)\r\n"
+			"SkyClouds=%u\r\n"
+			"\r\n"
+			"; Лучи солнца (0 = выкл [по умолчанию], 1..150, 100 = 1.00)\r\n"
+			"LightShafts=%u\r\n"
+			"\r\n"
+			"; Высотный туман и мягкий край прорисовки (0 = выкл [по умолчанию], 1..150, 100 = 1.00)\r\n"
+			"HeightFog=%u\r\n"
+			"\r\n"
+			"; Атмосфера и ночное зарево города (0 = выкл [по умолчанию], 1..150, 100 = 1.00)\r\n"
+			"Atmosphere=%u\r\n"
+			"\r\n"
+			"; Погодные эффекты: марево жары в пустыне ЛВ и пыль в карьерах/буре (0 = выкл [по умолчанию], 1 = вкл)\r\n"
+			"WeatherFx=%u\r\n"
 			"\r\n"
 			"; Мягкий D3D9-туман (fogdist) на кастомных SM2.0 шейдерах зданий/модов (1 = вкл [по умолчанию], 0 = выкл)\r\n"
 			"ShaderFog=%u\r\n"
@@ -314,6 +363,13 @@ void WriteIniUtf8(bool onlyIfMissing)
 			g_cfg.retainedIm3D ? 1u : 0u,
 			g_cfg.hiZCulling ? 1u : 0u,
 			g_cfg.ambientOcclusion,
+			g_cfg.classicLighting ? 1u : 0u,
+			g_cfg.msaaSamples,
+			g_cfg.skyClouds ? 1u : 0u,
+			g_cfg.lightShafts,
+			g_cfg.heightFog,
+			g_cfg.atmosphere,
+			g_cfg.weatherFx ? 1u : 0u,
 			g_cfg.shaderFog ? 1u : 0u,
 			g_cfg.decoupledTick ? 1u : 0u,
 			g_cfg.rawInput1000Hz ? 1u : 0u,
@@ -455,6 +511,19 @@ void LoadConfig()
 	g_cfg.hiZCulling        = getBool("HiZCulling", 1);
 	g_cfg.ambientOcclusion  = static_cast<uint32_t>(GetPrivateProfileIntA("ModernCore", "AmbientOcclusion", 0, g_iniPath));
 	if (g_cfg.ambientOcclusion > 2u) g_cfg.ambientOcclusion = 2u;
+	g_cfg.classicLighting   = getBool("ClassicLighting", 0);
+	{
+		const uint32_t ms = static_cast<uint32_t>(GetPrivateProfileIntA("ModernCore", "MsaaSamples", 0, g_iniPath));
+		g_cfg.msaaSamples = (ms >= 4u) ? 4u : ((ms >= 2u) ? 2u : 0u);
+	}
+	g_cfg.skyClouds         = getBool("SkyClouds", 0);
+	g_cfg.lightShafts       = static_cast<uint32_t>(GetPrivateProfileIntA("ModernCore", "LightShafts", 0, g_iniPath));
+	if (g_cfg.lightShafts > 150u) g_cfg.lightShafts = 150u;
+	g_cfg.heightFog         = static_cast<uint32_t>(GetPrivateProfileIntA("ModernCore", "HeightFog", 0, g_iniPath));
+	if (g_cfg.heightFog > 150u) g_cfg.heightFog = 150u;
+	g_cfg.atmosphere        = static_cast<uint32_t>(GetPrivateProfileIntA("ModernCore", "Atmosphere", 0, g_iniPath));
+	if (g_cfg.atmosphere > 150u) g_cfg.atmosphere = 150u;
+	g_cfg.weatherFx         = getBool("WeatherFx", 0);
 	g_cfg.shaderFog         = getBool("ShaderFog", 1);
 	g_cfg.decoupledTick     = getBool("DecoupledTick", 1);
 	g_cfg.rawInput1000Hz    = getBool("RawInput1000Hz", 1);

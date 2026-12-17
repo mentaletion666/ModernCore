@@ -177,6 +177,7 @@ void TestAllBuiltinShaders()
 	const std::string ffpFile  = ReadWholeFile("src\\gfx\\d3d11_shaders.cpp");
 	const std::string retFile  = ReadWholeFile("src\\gfx\\retained_shaders.cpp");
 	const std::string hbaoFile = ReadWholeFile("src\\gfx\\hbao_pass.cpp");
+	const std::string skyFile  = ReadWholeFile("src\\gfx\\sky_fx_pass.cpp");
 	const std::string wtFile   = ReadWholeFile("src\\gfx\\world_text_gpu.cpp");
 	const std::string ovFile   = ReadWholeFile("src\\ui\\overlay_renderer.cpp");
 
@@ -188,12 +189,15 @@ void TestAllBuiltinShaders()
 	const std::string retAll = ret1A + "\n" + ret1B + "\n" + ret2;
 	const std::string hbao   = ExtractRaw(hbaoFile, "kHbaoHlsl",           "HLSL");
 	const std::string hbaoMs = ExtractRaw(hbaoFile, "kHbaoMsHlsl",         "HLSL");
+	const std::string skyFx  = ExtractRaw(skyFile,  "kSkyFxHlsl",          "HLSL");
+	const std::string skyMs  = ExtractRaw(skyFile,  "kSkyFxMsHlsl",        "HLSL");
 	const std::string wtSrc  = ExtractRaw(wtFile,   "kWorldTextShaderSrc", "");
 	const std::string ovSrc  = ExtractRaw(ovFile,   "kUiSdfShaderSrc",     "");
 
 	Check(!ffpVs.empty() && !ffpPs.empty(), "Extract FFP HLSL");
 	Check(!ret1A.empty() && !ret1B.empty() && !ret2.empty(), "Extract Retained HLSL");
 	Check(!hbao.empty() && !hbaoMs.empty(), "Extract HBAO HLSL");
+	Check(!skyFx.empty() && !skyMs.empty(), "Extract SkyFx HLSL");
 	Check(!wtSrc.empty() && !ovSrc.empty(), "Extract WorldText/Overlay HLSL");
 	if (g_fails > 0) return;
 
@@ -280,6 +284,9 @@ void TestAllBuiltinShaders()
 		{ "PsApply",     "ps_4_0", &hbao },
 		{ "PsLinZMs",    "ps_4_1", &hbaoMs },
 		{ "PsApplyMs",   "ps_4_1", &hbaoMs },
+		{ "VsSkyFx",     "vs_4_0", &skyFx },
+		{ "PsSkyFx",     "ps_4_0", &skyFx },
+		{ "PsSkyFxMs",   "ps_4_1", &skyMs },
 		{ "WtVSMain",    "vs_4_0", &wtSrc },
 		{ "WtPSOutline", "ps_4_0", &wtSrc },
 		{ "WtPSMain",    "ps_4_0", &wtSrc },

@@ -205,6 +205,7 @@ bool D3D11Executor::Init(ID3D11Device *dev, ID3D11DeviceContext *ctx)
 	m_retainedReady = !IsD3d11UsingWineD3d() && m_retained.Init(m_dev, m_ctx, m_isVirtualGpu || m_isAppleMetal, isLowEndIgpu);
 	if (m_retainedReady) m_retained.SetMipGenPipeline(m_shaders.vsBlit, m_shaders.psBlit, m_blitPointSmp, m_blitBlend, m_blitDs, m_blitRast); m_worldText.Init(m_dev, m_isVirtualGpu || m_isAppleMetal);
 	m_hbao.Init(m_dev);
+	m_skyFx.Init(m_dev);
 	m_world2d.Init(m_dev);
 	InitGpuProfiler();
 	InitReplayCl();
@@ -368,7 +369,7 @@ D3D11Executor::MainTargetInfo D3D11Executor::AnalyzeMainTarget(const FrameCmdBuf
 		if (scanAlphaBlend && !(scanAlphaTest && scanAlphaRef >= 32u)) return;
 		if (!isPersp3d(scanProj) || isIdentMat(scanView)) return;
 		if (!isFullMainVp()) { if (info.has3dAoWorld) aoWorldLocked = true; return; }
-		info.has3dAoWorld = true; info.last3dAoCmdOff = cOff; info.last3dProj = scanProj;
+		info.has3dAoWorld = true; info.last3dAoCmdOff = cOff; info.last3dView = scanView; info.last3dProj = scanProj;
 		if (scanFogEn && scanFogEnd > 5.0f) info.last3dFogEnd = scanFogEnd;
 	};
 	auto flushHudSpan = [&](bool allowTail = false) {
@@ -673,7 +674,7 @@ D3D11Executor::MainTargetInfo D3D11Executor::AnalyzeMainTarget(const FrameCmdBuf
 						info.overwritesMainFirst = true;
 					decidedFirst = true;
 				}
-				if (g_cfg.ambientOcclusion > 0u && !aoWorldLocked && c.itemCount > 0u && isPersp3d(c.env.proj) && isFullMainVp()) {
+				if ((g_cfg.ambientOcclusion > 0u || IsSkyFxActive(g_cfg)) && !aoWorldLocked && c.itemCount > 0u && isPersp3d(c.env.proj) && isFullMainVp()) {
 					const auto *items = buf.RetainedDrawsAt(c.itemArenaOff);
 					bool hasOpaque = false;
 					if (items) {
@@ -681,7 +682,7 @@ D3D11Executor::MainTargetInfo D3D11Executor::AnalyzeMainTarget(const FrameCmdBuf
 							if (items[k].pass != RetainedPass::Transparent) { hasOpaque = true; break; }
 					}
 					if (hasOpaque) {
-						info.has3dAoWorld = true; info.last3dAoCmdOff = cmdOff; info.last3dProj = c.env.proj;
+						info.has3dAoWorld = true; info.last3dAoCmdOff = cmdOff; info.last3dView = c.env.view; info.last3dProj = c.env.proj;
 						if (c.env.fogEnd > 5.0f && c.env.fogEnd > c.env.fogStart) info.last3dFogEnd = c.env.fogEnd;
 					}
 				}
@@ -865,7 +866,7 @@ D3D11Executor::MainTargetInfo D3D11Executor::AnalyzeMainTarget(const FrameCmdBuf
 						if (items[k].zWrite != 0u && items[k].alphaBlend == 0u) { hasOpaque = true; break; }
 				}
 				if (hasOpaque) {
-					info.has3dAoWorld = true; info.last3dAoCmdOff = cmdOff; info.last3dProj = c.env.proj;
+					info.has3dAoWorld = true; info.last3dAoCmdOff = cmdOff; info.last3dView = c.env.view; info.last3dProj = c.env.proj;
 					if (c.env.fogEnd > 5.0f && c.env.fogEnd > c.env.fogStart) info.last3dFogEnd = c.env.fogEnd;
 				}
 			}

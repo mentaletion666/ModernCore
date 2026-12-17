@@ -19,6 +19,13 @@ struct Config {
 	bool     retainedIm3D         = true;
 	bool     hiZCulling           = true;
 	uint32_t ambientOcclusion     = 0;     // Native D3D11 HBAO+: 0 = off (default), 1 = medium, 2 = high (NVIDIA HQ)
+	bool     classicLighting      = false; // VGD 2024 Classic Lighting CTimeCycle override (0 = off [default], 1 = on)
+	uint32_t msaaSamples          = 0u;    // Hardware MSAA override: 0 = game default/off, 2 = 2x MSAA, 4 = 4x MSAA
+	bool     skyClouds            = false; // Trilogy sky, 2-layer clouds, night stars, sun/moon, rainbow (0 = off [default])
+	uint32_t lightShafts          = 0u;    // Volumetric sun light shafts: 0 = off [default], 1..150 (percent)
+	uint32_t heightFog            = 0u;    // Exponential height fog + horizon dissolve: 0 = off [default], 1..150 (percent)
+	uint32_t atmosphere           = 0u;    // SkyLight hemisphere, uplighting & night city glow: 0 = off [default], 1..150 (percent)
+	bool     weatherFx            = false; // Desert/LV heat haze & sandstorm / quarry dust (0 = off [default])
 	bool     shaderFog            = true;  // D3D9 SM1.x/2.0 fixed-function fog on custom shaders (1 = on [default], restores fogdist on Amazing/mods)
 	bool     decoupledTick        = true;
 	bool     rawInput1000Hz       = true;  // Passive RawInput 1000-8000 Hz observer + LMB/RMB/+C click latching
@@ -63,6 +70,11 @@ uint32_t GetMaxFps();
 void SetMaxFps(uint32_t fps, bool persistToIni);
 uint32_t ParseKeyNameToVk(const char *str);
 void FormatVkName(uint32_t vk, char *out, size_t cap);
+
+inline bool IsSkyFxActive(const Config &c = g_cfg)
+{
+	return c.skyClouds || c.lightShafts > 0u || c.heightFog > 0u || c.atmosphere > 0u || c.weatherFx;
+}
 
 // True only when decoupled sub-tick interpolation / 3D reprojection is actually active
 // (CameraInterp enabled, SimHz > 0, and Render FPS cap is uncapped or above SimHz).

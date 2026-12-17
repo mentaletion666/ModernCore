@@ -214,6 +214,7 @@ bool D3D11Executor::ExecuteRetainedOp(CmdOp op, const void *pay, const FrameCmdB
 					if (m_retained.PoolEpoch() != ep0) InvalidateReplayCl();
 				}
 				if (g_cfg.ambientOcclusion == 0u) m_hbao.ReleaseRuntimeTargets();
+				if (!IsSkyFxActive(g_cfg)) m_skyFx.ReleaseRuntimeTargets();
 				ReleaseSimColorSnapshots();
 				if (m_ctx) m_ctx->Flush();
 			}

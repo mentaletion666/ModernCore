@@ -25,6 +25,8 @@ void SendMcCommandList()
 		SendSampChatInfo("{FF6EC7}/mc tick {FFFFFF}<0|20-1000> {CCCCCC}- Sim tickrate (100 default, 60-100 recommended for PvP)");
 		SendSampChatInfo("{FF6EC7}/mc pedtick {FFFFFF}<0|20-1000> {CCCCCC}- Local player & car physics tickrate (100 default, 0 = off; alias: /mc cbug)");
 		SendSampChatInfo("{FF6EC7}/mc ao {FFFFFF}<0|1|2> {CCCCCC}- Ambient Occlusion HBAO+ (0=off, 1=med, 2=high)");
+		SendSampChatInfo("{FF6EC7}/mc sky {FFFFFF}[0|1|all] {CCCCCC}- Sky & Clouds | {FF6EC7}/mc classic {FFFFFF}[0|1] {CCCCCC}| {FF6EC7}/mc msaa {FFFFFF}<0|2|4>");
+		SendSampChatInfo("{FF6EC7}/mc shafts|fog|atmo {FFFFFF}<0-150> {CCCCCC}| {FF6EC7}/mc weatherfx {FFFFFF}[0|1]");
 		SendSampChatInfo("{FF6EC7}/mc cam {FFFFFF}[0|1] {CCCCCC}- 0ms RawInput camera + GPU motion interp | {FF6EC7}/mc fse {FFFFFF}[0|1] {CCCCCC}- Exclusive Fullscreen");
 		SendSampChatInfo("{FF6EC7}/mc debug {FFFFFF}[sec] [note] {CCCCCC}- deep debug + upload to server (e.g. /mc debug 30)");
 		SendSampChatInfo("{FF6EC7}=== ModernCore 1.3 beta unstable Commands {CCCCCC}(tg @softik_inquisitor) {FF6EC7}===");
@@ -36,6 +38,8 @@ void SendMcCommandList()
 		SendSampChatInfo("{FF6EC7}/mc tick {FFFFFF}<0|20-1000> {CCCCCC}- тики мира (100 дефолт, 60-100 для PvP/каптов)");
 		SendSampChatInfo("{FF6EC7}/mc pedtick {FFFFFF}<0|20-1000> {CCCCCC}- тики физики персонажа/авто/стрельбы (100 дефолт, 0 = выкл; алиас: /mc cbug)");
 		SendSampChatInfo("{FF6EC7}/mc ao {FFFFFF}<0|1|2> {CCCCCC}- Ambient Occlusion HBAO+ (0=выкл, 1=средний, 2=высокий)");
+		SendSampChatInfo("{FF6EC7}/mc sky {FFFFFF}[0|1|all] {CCCCCC}- Небо/облака | {FF6EC7}/mc classic {FFFFFF}[0|1] {CCCCCC}| {FF6EC7}/mc msaa {FFFFFF}<0|2|4>");
+		SendSampChatInfo("{FF6EC7}/mc shafts|fog|atmo {FFFFFF}<0-150> {CCCCCC}| {FF6EC7}/mc weatherfx {FFFFFF}[0|1]");
 		SendSampChatInfo("{FF6EC7}/mc cam {FFFFFF}[0|1] {CCCCCC}- 0ms камера + GPU интерполяция | {FF6EC7}/mc fse {FFFFFF}[0|1] {CCCCCC}- Exclusive Fullscreen");
 		SendSampChatInfo("{FF6EC7}/mc debug {FFFFFF}[сек] [описание] {CCCCCC}- полный дебаг + отправка на сервер (напр. /mc debug 30)");
 		SendSampChatInfo("{FF6EC7}=== Команды ModernCore 1.3 beta unstable {CCCCCC}(tg @softik_inquisitor) {FF6EC7}===");
@@ -83,6 +87,117 @@ void __cdecl hkCmdMc(const char *arg)
 		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Ambient Occlusion: {A8FFB0}%s", aoLabel(g_cfg.ambientOcclusion));
 		SendSampChatInfo(msg);
 		LogInfo("Overlay: user set AmbientOcclusion=%u via /mc ao", g_cfg.ambientOcclusion);
+		return;
+	}
+	if (_strnicmp(arg, "classic", 7) == 0 && (arg[7] == '\0' || arg[7] == ' ' || arg[7] == '\t')) {
+		const char *p = arg + 7;
+		while (*p == ' ' || *p == '\t') ++p;
+		if (_stricmp(p, "0") == 0 || _stricmp(p, "off") == 0)      g_cfg.classicLighting = false;
+		else if (_stricmp(p, "1") == 0 || _stricmp(p, "on") == 0)  g_cfg.classicLighting = true;
+		else                                                       g_cfg.classicLighting = !g_cfg.classicLighting;
+		SaveConfig();
+		char msg[180]{};
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Classic Lighting: {A8FFB0}%s {CCCCCC}(/mc classic)", g_cfg.classicLighting ? "ON" : "OFF");
+		SendSampChatInfo(msg);
+		return;
+	}
+	if (_strnicmp(arg, "msaa", 4) == 0 && (arg[4] == '\0' || arg[4] == ' ' || arg[4] == '\t')) {
+		const char *p = arg + 4;
+		while (*p == ' ' || *p == '\t') ++p;
+		char msg[180]{};
+		if (*p == '\0') {
+			_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Hardware MSAA: {A8FFB0}%ux {CCCCCC}(/mc msaa <0 | 2 | 4>)", g_cfg.msaaSamples);
+			SendSampChatInfo(msg);
+			return;
+		}
+		if (_stricmp(p, "0") == 0 || _stricmp(p, "off") == 0)      g_cfg.msaaSamples = 0u;
+		else if (_stricmp(p, "2") == 0 || _stricmp(p, "2x") == 0)  g_cfg.msaaSamples = 2u;
+		else if (_stricmp(p, "4") == 0 || _stricmp(p, "4x") == 0)  g_cfg.msaaSamples = 4u;
+		else {
+			SendSampChatInfo("{FF6EC7}<ModernCore> {FFFFFF}Usage: {CCCCCC}/mc msaa <0 (off) | 2 | 4>");
+			return;
+		}
+		SaveConfig();
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Hardware MSAA: {A8FFB0}%ux", g_cfg.msaaSamples);
+		SendSampChatInfo(msg);
+		return;
+	}
+	if (_strnicmp(arg, "skyfx", 5) == 0 && (arg[5] == '\0' || arg[5] == ' ' || arg[5] == '\t')) {
+		const char *p = arg + 5;
+		while (*p == ' ' || *p == '\t') ++p;
+		const bool enable = (_stricmp(p, "0") == 0 || _stricmp(p, "off") == 0) ? false : ((_stricmp(p, "1") == 0 || _stricmp(p, "on") == 0) ? true : !IsSkyFxActive(g_cfg));
+		g_cfg.skyClouds   = enable;
+		g_cfg.lightShafts = enable ? 85u : 0u;
+		g_cfg.heightFog   = enable ? 100u : 0u;
+		g_cfg.atmosphere  = enable ? 100u : 0u;
+		g_cfg.weatherFx   = enable;
+		SaveConfig();
+		char msg[192]{};
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Sky/Fog/FX preset: {A8FFB0}%s {CCCCCC}(/mc skyfx)", enable ? "ON (all)" : "OFF");
+		SendSampChatInfo(msg);
+		return;
+	}
+	if (_strnicmp(arg, "sky", 3) == 0 && (arg[3] == '\0' || arg[3] == ' ' || arg[3] == '\t')) {
+		const char *p = arg + 3;
+		while (*p == ' ' || *p == '\t') ++p;
+		if (_stricmp(p, "all") == 0) {
+			g_cfg.skyClouds = true; g_cfg.lightShafts = 85u; g_cfg.heightFog = 100u; g_cfg.atmosphere = 100u; g_cfg.weatherFx = true;
+		} else if (_stricmp(p, "0") == 0 || _stricmp(p, "off") == 0) {
+			g_cfg.skyClouds = false;
+		} else if (_stricmp(p, "1") == 0 || _stricmp(p, "on") == 0) {
+			g_cfg.skyClouds = true;
+		} else {
+			g_cfg.skyClouds = !g_cfg.skyClouds;
+		}
+		SaveConfig();
+		char msg[192]{};
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Sky & Clouds: {A8FFB0}%s {CCCCCC}(/mc sky [0|1|all])", g_cfg.skyClouds ? "ON" : "OFF");
+		SendSampChatInfo(msg);
+		return;
+	}
+	if (_strnicmp(arg, "weatherfx", 9) == 0 && (arg[9] == '\0' || arg[9] == ' ' || arg[9] == '\t')) {
+		const char *p = arg + 9;
+		while (*p == ' ' || *p == '\t') ++p;
+		if (_stricmp(p, "0") == 0 || _stricmp(p, "off") == 0)      g_cfg.weatherFx = false;
+		else if (_stricmp(p, "1") == 0 || _stricmp(p, "on") == 0)  g_cfg.weatherFx = true;
+		else                                                       g_cfg.weatherFx = !g_cfg.weatherFx;
+		SaveConfig();
+		char msg[180]{};
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Weather FX: {A8FFB0}%s {CCCCCC}(/mc weatherfx)", g_cfg.weatherFx ? "ON" : "OFF");
+		SendSampChatInfo(msg);
+		return;
+	}
+	auto handleSkyPct = [&](const char *name, const char *sub, uint32_t &field) -> bool {
+		while (*sub == ' ' || *sub == '\t') ++sub;
+		char msg[192]{};
+		if (*sub == '\0') {
+			_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}%s: {A8FFB0}%.2f {CCCCCC}(0-150)", name, static_cast<float>(field) * 0.01f);
+			SendSampChatInfo(msg);
+			return true;
+		}
+		char *end = nullptr;
+		const unsigned long val = strtoul(sub, &end, 10);
+		if (end == sub || (*end != '\0' && *end != ' ' && *end != '\t') || val > 150ul) {
+			_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}Usage: {CCCCCC}/mc %s <0-150>", name);
+			SendSampChatInfo(msg);
+			return true;
+		}
+		field = static_cast<uint32_t>(val);
+		SaveConfig();
+		_snprintf_s(msg, sizeof(msg), _TRUNCATE, "{FF6EC7}<ModernCore> {FFFFFF}%s: {A8FFB0}%.2f", name, static_cast<float>(field) * 0.01f);
+		SendSampChatInfo(msg);
+		return true;
+	};
+	if (_strnicmp(arg, "shafts", 6) == 0 && (arg[6] == '\0' || arg[6] == ' ' || arg[6] == '\t')) {
+		handleSkyPct("shafts", arg + 6, g_cfg.lightShafts);
+		return;
+	}
+	if (_strnicmp(arg, "fog", 3) == 0 && (arg[3] == '\0' || arg[3] == ' ' || arg[3] == '\t')) {
+		handleSkyPct("fog", arg + 3, g_cfg.heightFog);
+		return;
+	}
+	if (_strnicmp(arg, "atmo", 4) == 0 && (arg[4] == '\0' || arg[4] == ' ' || arg[4] == '\t')) {
+		handleSkyPct("atmo", arg + 4, g_cfg.atmosphere);
 		return;
 	}
 	if (_strnicmp(arg, "fse", 3) == 0 && (arg[3] == '\0' || arg[3] == ' ' || arg[3] == '\t')) {
